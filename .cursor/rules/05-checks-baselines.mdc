@@ -17,7 +17,9 @@ Each package declares its zones in the `ui8kit` field of its `package.json`:
 "ui8kit": { "runtime": "svelte", "kit": ["src/lib"], "composition": ["src/blocks", "src/parts"], "blockRoot": ["src/blocks"] }
 ```
 
-`runtime`: `svelte`, `react`, `vue`, `solid`, `templ`, `twig`, `jinja2`, `latte`. The kit zone is never scanned;
+`runtime`: `svelte`, `react`, `vue`, `solid`, `templ`, `twig`, `jinja2`, `latte`. MiniJinja templates (`.html`) are
+derived 1:1 from the Jinja2 ones (codegen-x `packages/kit-compose/src/minijinja.ts`), so the `jinja2` zone covers them;
+ui8px 0.4+ lints their class attributes (Jinja expressions read). The kit zone is never scanned;
 the composition zone gets detectors `block-root`, `raw-html`, `dynamic-tag`, `raw-native-tag`, `reactive-aria`,
 `literal-text`. The catalog `rules/zones.json` is assembled from these fields and must not be stale.
 

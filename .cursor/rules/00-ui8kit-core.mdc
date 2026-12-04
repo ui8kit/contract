@@ -36,8 +36,8 @@ the `tag` retag, never from bare HTML tags.
    `ul`/`li`, ...) outside the kit, in any layer, screens and apps included (rule 02).
 5. **Valid HTML5 and ARIA.** Native semantics first; ARIA in composition is static; state reaches ARIA only through
    primitive props (rule 02).
-6. **Identical output across the 8 runtimes:** svelte, react, vue, solid, templ, twig, latte, jinja2 (same DOM, tokens
-   and ARIA). Web components are out of scope.
+6. **Identical output across the 9 runtimes:** svelte, react, vue, solid, templ, twig, latte, jinja2, minijinja (Rust;
+   same DOM, tokens and ARIA). Web components are out of scope.
 7. **Spacing 8+4, prototypes and layouts only** (organisms, blocks and the layouts package): 8px steps everywhere,
    4px steps only inside controls (buttons, inputs, badges), no half steps, no arbitrary px or `[..]` values. App
    screens are brand taste and style: 8+4 does not apply to them, and neither ui8px nor a spacing check scans them
