@@ -48,7 +48,7 @@ In codegen-x the block is a spec + builder (`packages/compose-gen/screens/src/au
 1. The block's directory is in `composition` and `blockRoot` of the package's `ui8kit` field; refresh
    `rules/zones.json` (`bun run rules:baseline`) and confirm the new file records 0 everywhere.
 2. Verify (codegen-x): `bun run check`, `UI8KIT_REQUIRE_ALL_RUNTIMES=1 bun run test` (DOM parity on svelte, react,
-   vue, solid, templ, twig, latte, jinja2, minijinja), `bun run lint:px`, `bun run codex:validate`; when touching blocks or
+   vue, solid, templ, htmltemplate, twig, latte, jinja2, minijinja), `bun run lint:px`, `bun run codex:validate`; when touching blocks or
    screens also `bun run build:hosts` and `bun run e2e`. Elsewhere: the project's verify, `codex:validate`, tests.
 
 ## Done

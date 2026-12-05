@@ -1,6 +1,6 @@
 ---
 description: No literal text in composition; words come from content (Codex records, the ui dictionary) or props. English-first, no Cyrillic in code
-globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2
+globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2,**/*.html,**/*.gohtml,**/*.tmpl
 alwaysApply: false
 ---
 

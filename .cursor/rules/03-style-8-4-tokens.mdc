@@ -1,6 +1,6 @@
 ---
 description: Spacing 8+4 for prototypes (organisms, blocks) and layouts only (ui8px), not app screens; tokens-only colors, Lucide icons and no inline style everywhere
-globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2,**/*.css,**/*.html,**/specs/**/*.json,.ui8px/**
+globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2,**/*.gohtml,**/*.tmpl,**/*.css,**/*.html,**/specs/**/*.json,.ui8px/**
 alwaysApply: false
 ---
 

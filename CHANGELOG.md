@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-05)
+
+- Docs and agent rules (no schema, type or validator change; every 0.5.x document validates unchanged): the UI8Kit runtime list is 10 runtimes with **htmltemplate** (Go standard library `html/template`, Laravel Go views: `npx ui8kit init --framework htmltemplate`, ui8kit CLI 3.7.1+, registry `r/htmltemplate`; the compositions and blocks are Go functions over `ui.<Part>`, views parse with `blocks.Funcs()`). Same contract as every runtime: the same DOM and ARIA (URL attributes percent-normalized by html/template), the `tag` prop, no inline `style`, tokens, Lucide icons. AGENTS.md; `.cursor/rules` 00 (10 runtimes), 02 (no `template.HTML(` / `HTMLAttr(` / `URL(` / `JS(` conversions outside the kit helpers and `orgutils/`), 05 (the htmltemplate zones: `ui-gates source` reads `.go`, ui8px 0.5+ lints `.gohtml` / `.tmpl`); the globs of rules 01 to 04 include `**/*.html`, `**/*.gohtml`, `**/*.tmpl`; skills `ui8kit-new-block`, `ui8kit-rule-checks`.
+
 ## 0.5.1 (2026-12-04)
 
 - Docs and agent rules (no schema, type or validator change; every 0.5.0 document validates unchanged): the UI8Kit runtime list is 9 runtimes with **minijinja** (Rust, MiniJinja 2.24+: the local crate `ui8kit_minijinja` installed by `npx ui8kit init --framework minijinja`, ui8kit CLI 3.6.1+, registry `r/minijinja`). Same contract as every runtime: the same DOM and ARIA, the `tag` prop, no inline `style`, tokens, Lucide icons. AGENTS.md, `.cursor/rules` (00 core, 05 checks: the MiniJinja `.html` templates are derived 1:1 from Jinja2, so the `jinja2` zone covers them; ui8px 0.4+ reads Jinja expressions in class attributes) and the `ui8kit-new-block` skill.

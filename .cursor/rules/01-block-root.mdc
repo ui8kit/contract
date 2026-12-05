@@ -1,6 +1,6 @@
 ---
 description: Block is the root of blocks and screens; one Block per render path, never nested or looped; retag via the tag prop (Title uses as)
-globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2
+globs: **/*.svelte,**/*.tsx,**/*.jsx,**/*.vue,**/*.templ,**/*.twig,**/*.latte,**/*.j2,**/*.html,**/*.gohtml,**/*.tmpl
 alwaysApply: false
 ---
 

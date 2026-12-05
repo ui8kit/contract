@@ -14,7 +14,7 @@ copies them (MIT) or runs inside that monorepo. Rules: `.cursor/rules/05-checks-
 Copy from `codegen-x/ui8kit`, keeping the paths (the gate resolves the repo root as `packages/tooling/rules/../../..`
 and reads `workspaces` of the root `package.json`):
 
-- `packages/tooling/rules/**` (rules gate, detectors, adapters for 8 runtimes, style groups);
+- `packages/tooling/rules/**` (rules gate, detectors, adapters for the template runtimes, style groups);
 - `packages/tooling/package.json` deps: `svelte`, `@vue/compiler-sfc`, `typescript`; dev: `@babel/core`,
   `@babel/preset-typescript`, `babel-preset-solid`, `solid-js`;
 - `rules/fixtures/<runtime>/<detector>.{ok,bad}.<ext>` (+ the `block-root.{branches.ok,siblings.bad,nested.bad,loop.bad}`

@@ -19,7 +19,11 @@ Each package declares its zones in the `ui8kit` field of its `package.json`:
 
 `runtime`: `svelte`, `react`, `vue`, `solid`, `templ`, `twig`, `jinja2`, `latte`. MiniJinja templates (`.html`) are
 derived 1:1 from the Jinja2 ones (codegen-x `packages/kit-compose/src/minijinja.ts`), so the `jinja2` zone covers them;
-ui8px 0.4+ lints their class attributes (Jinja expressions read). The kit zone is never scanned;
+ui8px 0.4+ lints their class attributes (Jinja expressions read). Go html/template (`htmltemplate`): the compositions
+and blocks are Go functions over `ui.<Part>` (codegen-x `packages/kit-compose/htmltemplate`), app views are `.html` /
+`.gohtml` / `.tmpl` parsed with `blocks.Funcs()`; `ui-gates source` reads `.go` (markup only in string literals, rule
+`trusted-conversion`: no `template.HTML(` outside `orgutils/`), ui8px 0.5+ lints `.gohtml` / `.tmpl` class attributes
+(Go template actions read). The kit zone is never scanned;
 the composition zone gets detectors `block-root`, `raw-html`, `dynamic-tag`, `raw-native-tag`, `reactive-aria`,
 `literal-text`. The catalog `rules/zones.json` is assembled from these fields and must not be stale.
 
