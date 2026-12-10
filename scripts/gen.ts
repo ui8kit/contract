@@ -1,5 +1,5 @@
 // Writes schemas/*.schema.json and the static schema site in public/ (served by Vercel as-is).
-// The Codex v0.4 core, the view profile view/v1 the page spec profiles page-spec/v1 + page-patch/v1, the page spec profiles page-spec/v2 + page-patch/v2, the session profiles buildy:v1 + buildy:v2 and the collection profile buildy-collection:v1 are published, at stable unversioned URLs: https://schema.buildy.tw/<name>.schema.json.
+// The Codex v0.4 core, the view profile view/v1 the page spec profiles page-spec/v1 + page-patch/v1, the page spec profiles page-spec/v2 + page-patch/v2, the session profiles buildy:v1 + buildy:v2 and the collection profile buildy-collection:v1, the block contract block-contract/v1 and the managed API records managed/v1 are published, at stable unversioned URLs: https://schema.buildy.tw/<name>.schema.json.
 // Versioned URLs start at v0.5.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,7 @@ import { sessionSchema } from "./schemas-session-v1.ts";
 import { sessionSchemaV2 } from "./schemas-session-v2.ts";
 import { collectionSchema } from "./schemas-collection-v1.ts";
 import { blockContractSchema } from "./schemas-block-contract-v1.ts";
+import { ALL_MANAGED_V1 } from "./schemas-managed-v1.ts";
 import { SCHEMA_BASE_URL } from "../src/codex.ts";
 import { CODEX_V04_VERSION } from "../src/v04.ts";
 
@@ -37,7 +38,12 @@ export function render(): Record<string, string> {
     out[`schemas/${name}.schema.json`] = json(schema);
     out[`public/${name}.schema.json`] = json(schema);
   }
-  const rows = [...Object.keys(ALL_V04), "view", "page-spec", "page-patch", "page-spec-v2", "page-patch-v2", "session", "session-v2", "collection", "block-contract"].map((n) => `      <tr><td>${n}</td><td><a href="/${n}.schema.json">${SCHEMA_BASE_URL}/${n}.schema.json</a></td></tr>`).join("\n");
+  // Managed API records managed/v1 (src/managed-v1.ts): media, content types, users, roles, API tokens and commerce.
+  for (const [name, schema] of Object.entries(ALL_MANAGED_V1)) {
+    out[`schemas/${name}.schema.json`] = json(schema);
+    out[`public/${name}.schema.json`] = json(schema);
+  }
+  const rows = [...Object.keys(ALL_V04), "view", "page-spec", "page-patch", "page-spec-v2", "page-patch-v2", "session", "session-v2", "collection", "block-contract", ...Object.keys(ALL_MANAGED_V1)].map((n) => `      <tr><td>${n}</td><td><a href="/${n}.schema.json">${SCHEMA_BASE_URL}/${n}.schema.json</a></td></tr>`).join("\n");
   out["public/index.html"] = `<!doctype html>
 <html lang="en">
 <head>

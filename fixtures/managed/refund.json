@@ -1,0 +1,16 @@
+{
+  "id": "refund-1",
+  "payment_id": "payment-1",
+  "order_id": "order-1",
+  "provider": "yookassa",
+  "status": "pending",
+  "reason": "buyer_request",
+  "note": "Bought by mistake",
+  "amount_minor": 490000,
+  "currency": "RUB",
+  "requested_by": "user-1",
+  "idempotency_key": "refund-payment-1",
+  "version": 1,
+  "created_at": "2026-12-11T10:00:00Z",
+  "updated_at": "2026-12-11T10:00:00Z"
+}

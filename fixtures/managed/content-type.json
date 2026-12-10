@@ -1,0 +1,67 @@
+{
+  "id": "01jfct3m1x8w2v",
+  "slug": "team-member",
+  "name": "Team members",
+  "description": "People on the About page",
+  "icon": "users",
+  "fields": [
+    {
+      "name": "title",
+      "label": "Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "position",
+      "label": "Position",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "photo",
+      "label": "Photo",
+      "type": "image",
+      "required": false,
+      "help": "A /media/ path or an http(s) URL"
+    },
+    {
+      "name": "level",
+      "label": "Level",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "junior",
+          "label": "Junior"
+        },
+        {
+          "value": "senior",
+          "label": "Senior"
+        }
+      ]
+    },
+    {
+      "name": "rate",
+      "label": "Hourly rate",
+      "type": "money",
+      "required": false
+    },
+    {
+      "name": "mentor",
+      "label": "Mentor",
+      "type": "relation",
+      "required": false,
+      "relation": "type:team-member.title"
+    },
+    {
+      "name": "bio",
+      "label": "Bio",
+      "type": "markdown",
+      "required": false
+    }
+  ],
+  "records": 3,
+  "url": "/c/team-member",
+  "created_at": "2026-12-10T08:00:00Z",
+  "updated_at": "2026-12-11T08:30:00Z"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "01jftok9w2e5r7",
+  "name": "agent",
+  "prefix": "k3j9x2m1q8",
+  "scopes": [
+    "comments:read",
+    "entries:write",
+    "graph:read",
+    "media:write",
+    "revisions:read",
+    "terms:read"
+  ],
+  "expires_at": "2027-03-11T09:00:00Z",
+  "last_used_at": "2026-12-11T09:05:00Z",
+  "created_at": "2026-12-11T09:00:00Z"
+}

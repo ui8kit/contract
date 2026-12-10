@@ -27,3 +27,5 @@ export * from "./session-v2.js";
 export * from "./collection-v1.js";
 // Block contract profile block-contract/v1: one block of the simple line for a builder (schemas/block-contract.schema.json).
 export * from "./block-contract-v1.js";
+// Managed API records managed/v1: media, runtime content types, users, roles, API tokens and commerce (schemas/<name>.schema.json).
+export * from "./managed-v1.js";

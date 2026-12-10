@@ -1,0 +1,19 @@
+{
+  "id": "editor",
+  "label": "Editor",
+  "description": "Writes content, moderates comments; no tokens",
+  "scopes": [
+    "entries:write",
+    "terms:write",
+    "comments:write",
+    "menus:write",
+    "settings:read",
+    "media:write",
+    "revisions:read",
+    "graph:read",
+    "types:read"
+  ],
+  "capabilities": [
+    "admin.panel"
+  ]
+}
