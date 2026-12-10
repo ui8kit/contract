@@ -129,6 +129,30 @@ The old `/v0.3/…` and `/latest/…` paths are removed.
 - After the schema, readers run `x-program-checks` (`BLOCK_CONTRACT_PROGRAM_CHECKS_V1`: `default_variant_unknown`, `variant_axis_unknown`, `variant_axis_value`, `default_mode_unknown`; `blockContractProgramIssuesV1`).
 - `fixtures/block-contract/` holds the published hero-simple and team-simple contracts; `test/block-contract-v1.test.ts` validates them and rejects broken ones (a physical `align`, an unknown setting).
 
+## Managed API records managed/v1
+
+Source `src/managed-v1.ts` + `scripts/schemas-managed-v1.ts`, fixtures `fixtures/managed/` and `fixtures/commerce/`, tests `test/managed-v1.test.ts`. The records the managed API of the starters serves next to the core records (fastyrusty/starter `crates/managed`, the reference; fastygo/laravel-starter `internal/managed`, its twin). Every schema is closed; design notes in `docs/core-draft.md` section 8.
+
+| Schema | URL | What |
+|---|---|---|
+| media | `https://schema.buildy.tw/media.schema.json` | `{id, url, mime, size, alt?, title?, caption?, width?, height?, attached_to?, markdown?, ...}`; what `featured_media_id`, `logo_media_id`, `icon_media_id`, `avatar_media_id` point to |
+| content-type | `https://schema.buildy.tw/content-type.schema.json` | a runtime content type: `{id, slug, name, description, icon, fields: [{name, label, type, required, options?, relation?, help?}], records?, url?}`, 18 field types (`CONTENT_FIELD_TYPES_V1`); its records are entries of kind = slug with `metadata["field:<name>"]` |
+| user | `https://schema.buildy.tw/user.schema.json` | `{id, display_name, roles, status?, identities?: [{provider: password \| oidc, issuer?, sub}], email? (private), ...}`; never a password, hash or token |
+| role | `https://schema.buildy.tw/role.schema.json` | a named set of API scopes (+ host capabilities) |
+| api-token | `https://schema.buildy.tw/api-token.schema.json` | the stored token `{id, name, prefix, scopes, expires_at, revoked_at?, last_used_at?, user_id?, created_at}`, never secret or hash; `$defs/Issued` = `{token, record}` |
+| order | `https://schema.buildy.tw/order.schema.json` | a checkout: lines (offer snapshots), totals in integer minor units, one currency |
+| payment, refund | `https://schema.buildy.tw/payment.schema.json`, `refund.schema.json` | payment attempts at a provider and money returned |
+| entitlement | `https://schema.buildy.tw/entitlement.schema.json` | what a paid line gives the customer (licence, purchase code, support) |
+
+- Scopes `SCOPES_V1` (= `SCOPES` of the starters, incl. `types:read` / `types:write`), `AGENT_SCOPES_V1` (every scope but `tokens:write`), `scopeGrantsV1` (a `:write` scope grants the matching `:read`), `TOKEN_PATTERN_V1` (`bty_<10>_<40>`).
+- After the schema, readers run `x-program-checks` (`MANAGED_PROGRAM_CHECKS_V1`, `managedProgramIssuesV1`): reserved content type slugs and field names, a select without options, a relation without target, duplicate scopes or identities, token expiry, order line and order totals, `paid_at` of a paid order, a refund amount.
+- Commerce catalog = entry kinds: product, offer (price as `fastygo.codex/money`, `currency`, optional `stock`, `sku`) and seller are `EntryV04` kinds described by a manifest (`fixtures/commerce/manifest.json`), checked by `validateCollectionV04` with `{ manifest }`.
+
+### API documents
+
+- `https://schema.buildy.tw/openapi.json` (`api/openapi.json`, source `scripts/api-v1.ts`): OpenAPI 3.1 of `/api/v1/*`: entries, content types, terms and taxonomies, comments, menus, settings (with `GET|PUT /settings/{key}`), media (with `DELETE`), revisions (with `POST /revisions/{id}/restore`), the site graph, tokens and the manifest. Record bodies `$ref` the schemas above and the core schemas by URL. A test checks that it describes exactly the routes of the reference implementation, that every `$ref` resolves and every scope is known.
+- `https://schema.buildy.tw/mcp-tools.json` (`api/mcp-tools.json`) with its schema `https://schema.buildy.tw/mcp-tools.schema.json`: the 28 tools of buildytech/mcp contract v0.1.0 (vendored verbatim in `api/vendor/`; buildytech/mcp stays their source of truth) and `proposed`: `list_/get_/create_/update_/delete_content_type`, `restore_revision`, `delete_media`, `get_setting`, `set_setting` and the scopes `types:read` / `types:write`, each mapped to the REST route both starters already serve.
+
 ## Issue codes
 
 `validateCollectionV04` returns `IssueV04[]` = `{ code, path, message, severity? }`. Errors have no `severity`; warnings carry `severity: "warning"` and never make a record invalid. The registry is `ISSUE_CODES_V04` (code → meaning) with `WARNING_CODES_V04`; a test proves every emitted code is registered and listed here. Match on `code`, never on `message` (messages may be reworded in any release).
@@ -229,6 +253,7 @@ Stable surface of 0.2 (changes are listed in CHANGELOG.md):
 - `@ui8kit/contract`: v0.4 types (`EntryV04`, `TermV04`, `TaxonomyDefinitionV04`, `CommentV04`, `MenuV04`, `MenuItemV04`, `DictionaryV04`, `RevisionV04`, `SettingsV04`, `ContactV04`, `ContactLinkV04`, `HoursRuleV04`, `HoursExceptionV04`, `MapV04`), constants (`CODEX_V04_VERSION`, `ENTRY_STATUSES_V04`, `WEEKDAYS_V04`, `LOCALE_NEUTRAL_SETTINGS_V04`, `COMMENT_STATUSES_V04`, `VISIBILITIES_V04`, `TAXONOMY_MODES_V04`, `REQUIRED_V04`, `KEYS_V04`, `ISSUE_CODES_V04`, `WARNING_CODES_V04`, `schemaUrlV04`), the validator (`validateCollectionV04`, `check*V04`, the contact patterns `E164_PATTERN`, `EMAIL_PATTERN`, `HANDLE_PATTERN`, `TIME_PATTERN`, `CLOSE_PATTERN`, `DATE_PATTERN`) and its types (`IssueV04`, `IssueCodeV04`, `ValidateV04Options`, `CollectionV04`, `RecordFile`).
 - `@ui8kit/contract/adapters/wordpress`: `fromWpPost`/`toWpPost`, `fromWpTerm`/`toWpTerm`, `fromWpSettings`/`toWpSettings`, `WP_CONTACT_OPTIONS`, `fromWpMedia`, `fromWpUser`, `stripWpComputed`, `WP_COMPUTED`, `wpManifest` and their types.
 - JSON Schemas at `https://schema.buildy.tw/<name>.schema.json` and `schemas/*.schema.json` in the package.
+- managed/v1: the types and constants of `src/managed-v1.ts` (`MediaV1`, `ContentTypeV1`, `UserV1`, `RoleV1`, `ApiTokenV1`, `OrderV1`, `PaymentV1`, `RefundV1`, `EntitlementV1`, `SCOPES_V1`, `MANAGED_PROGRAM_CHECKS_V1`, `managedProgramIssuesV1`, ...), `api/openapi.json` and `api/mcp-tools.json` (the `proposed` part of `mcp-tools.json` is not stable: it moves into buildytech/mcp).
 - Issue `code` values (not messages).
 
 Single source: `src/v04.ts` holds the types, enums and required lists; `scripts/schemas-v04.ts` builds the JSON Schemas from them; `src/validate-v04.ts` holds the strict key lists. `test/agreement.test.ts` proves at compile time that the types have exactly `KEYS_V04` / `REQUIRED_V04`, and at run time that the schemas have the same keys, required fields and enums, and that ajv and the validator give the same verdict on the minimal record, on each missing required field and on unknown fields.
@@ -328,13 +353,13 @@ They are off by default.
 
 - The package uses its own semver (see "Public API and semver" above).
 - `CODEX_VERSION` / `package.json#codex` = `0.4.0`. v0.3 JSON Schemas are no longer published (in-memory legacy copies in `scripts/schemas.ts` keep testing the v0.3 fixtures).
-- The static site is `public/` (Vercel, `vercel.json` sets CORS and `application/schema+json` on `*.schema.json`). From v0.5 schemas get versioned paths.
+- The static site is `public/` (Vercel project `contract`, git integration: every push to main deploys; `vercel.json` sets CORS and `application/schema+json` on `*.schema.json`, CORS and JSON on `openapi.json` and `mcp-tools.json`). From v0.5 schemas get versioned paths.
 
 ## Develop
 
 ```sh
 bun install
-bun run gen        # writes schemas/ and public/ from scripts/schemas-v04.ts
+bun run gen        # writes schemas/, api/ and public/ from scripts/schemas-*.ts and scripts/api-v1.ts
 bun run check      # typecheck + tests + broken-snapshot self-test + build
 ```
 

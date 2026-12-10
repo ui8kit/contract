@@ -48,6 +48,7 @@ Full text: `.cursor/rules/00-ui8kit-core.mdc` (always on) and rules 01 to 05.
 | Skills | `.cursor/skills/ui8kit-rule-checks`, `ui8kit-spacing-ui8px`, `ui8kit-new-block` |
 | Reference tooling | `codegen-x/ui8kit`: `packages/tooling/rules`, `packages/ui-gates`, `packages/tooling/bin/ui8px-gate.mjs`, `rules/`, `.ui8px/` |
 | Contract source | `src/v04.ts` -> `scripts/schemas-v04.ts` -> `schemas/`, `public/`; `src/canonical.ts`; `docs/` |
+| Managed API records + API docs | `src/managed-v1.ts` -> `scripts/schemas-managed-v1.ts`; `scripts/api-v1.ts` -> `api/openapi.json`, `api/mcp-tools.json` (MCP tools vendored from buildytech/mcp in `api/vendor/`) |
 
 ## Enforced by tooling today vs policy only
 

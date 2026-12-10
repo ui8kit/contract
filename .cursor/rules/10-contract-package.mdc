@@ -16,4 +16,7 @@ Source: `README.md`, `CHANGELOG.md`, `docs/core-draft.md`, `docs/canonical.md` o
    `codex-settings/v1` (`src/canonical.ts`, vectors in `fixtures/vectors`). Changing a profile changes vectors.
 4. Public surface and semver: README "Public API and semver"; every change goes to `CHANGELOG.md`, breaking ones
    under "Breaking". Issue codes are API; keep README, registry and validator in sync (`test/agreement.test.ts`).
-5. Done = `bun run check` green (typecheck + `bun test` + self-test + build). Never `npm publish` from an agent.
+5. Managed API records (profile managed/v1): `src/managed-v1.ts` -> `scripts/schemas-managed-v1.ts`; API documents
+   `scripts/api-v1.ts` -> `api/openapi.json`, `api/mcp-tools.json`. MCP tools come from buildytech/mcp (vendored in
+   `api/vendor/`, never edited here); new tools go to `proposed` until buildytech/mcp ships them.
+6. Done = `bun run check` green (typecheck + `bun test` + self-test + build). Never `npm publish` from an agent.
