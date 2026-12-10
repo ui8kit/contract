@@ -45,11 +45,13 @@
     },
     "./schemas/*.json": "./schemas/*.json",
     "./fixtures/*": "./fixtures/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./api/*.json": "./api/*.json"
   },
   "files": [
     "dist",
     "schemas",
+    "api",
     "fixtures",
     "README.md",
     "CHANGELOG.md",

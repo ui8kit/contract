@@ -12,6 +12,7 @@ import { sessionSchemaV2 } from "./schemas-session-v2.ts";
 import { collectionSchema } from "./schemas-collection-v1.ts";
 import { blockContractSchema } from "./schemas-block-contract-v1.ts";
 import { ALL_MANAGED_V1 } from "./schemas-managed-v1.ts";
+import { mcpTools, mcpToolsSchema, openapi } from "./api-v1.ts";
 import { SCHEMA_BASE_URL } from "../src/codex.ts";
 import { CODEX_V04_VERSION } from "../src/v04.ts";
 
@@ -43,7 +44,16 @@ export function render(): Record<string, string> {
     out[`schemas/${name}.schema.json`] = json(schema);
     out[`public/${name}.schema.json`] = json(schema);
   }
-  const rows = [...Object.keys(ALL_V04), "view", "page-spec", "page-patch", "page-spec-v2", "page-patch-v2", "session", "session-v2", "collection", "block-contract", ...Object.keys(ALL_MANAGED_V1)].map((n) => `      <tr><td>${n}</td><td><a href="/${n}.schema.json">${SCHEMA_BASE_URL}/${n}.schema.json</a></td></tr>`).join("\n");
+  // API documents (scripts/api-v1.ts): OpenAPI 3.1 of /api/v1 and the MCP tools manifest (buildytech/mcp v0.1.0 + proposed).
+  out["schemas/mcp-tools.schema.json"] = json(mcpToolsSchema);
+  out["public/mcp-tools.schema.json"] = json(mcpToolsSchema);
+  for (const [name, doc] of [["openapi", openapi], ["mcp-tools", mcpTools]] as const) {
+    out[`api/${name}.json`] = json(doc);
+    out[`public/${name}.json`] = json(doc);
+  }
+  const docs = [["openapi.json", "OpenAPI 3.1 of the managed site API /api/v1 (Laravel Rust and Laravel Go starters)"], ["mcp-tools.json", "MCP tools of a managed site (buildytech/mcp v0.1.0) and the proposed additions"]]
+    .map(([f, d]) => `      <tr><td>${d}</td><td><a href="/${f}">${SCHEMA_BASE_URL}/${f}</a></td></tr>`).join("\n");
+  const rows = [...Object.keys(ALL_V04), "view", "page-spec", "page-patch", "page-spec-v2", "page-patch-v2", "session", "session-v2", "collection", "block-contract", ...Object.keys(ALL_MANAGED_V1), "mcp-tools"].map((n) => `      <tr><td>${n}</td><td><a href="/${n}.schema.json">${SCHEMA_BASE_URL}/${n}.schema.json</a></td></tr>`).join("\n");
   out["public/index.html"] = `<!doctype html>
 <html lang="en">
 <head>
@@ -59,6 +69,13 @@ export function render(): Record<string, string> {
     <thead><tr><th>Schema</th><th>URL</th></tr></thead>
     <tbody>
 ${rows}
+    </tbody>
+  </table>
+  <h2>API documents</h2>
+  <table>
+    <thead><tr><th>Document</th><th>URL</th></tr></thead>
+    <tbody>
+${docs}
     </tbody>
   </table>
   <p>URLs are stable and unversioned while there are no consumers; versioned URLs start at v0.5.</p>
