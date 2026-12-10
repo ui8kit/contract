@@ -141,6 +141,21 @@ export const CONTENT_FIELD_VALUES_V1: Record<ContentFieldTypeV1, string> = {
   date: "string YYYY-MM-DD", datetime: "string RFC 3339", image: "string, a /media/ path or an http(s) URL", file: "string, a /media/ path or an http(s) URL",
   slug: "string of lowercase letters, digits and dashes", json: "any JSON value", color: "string #rrggbb",
 };
+/**
+ * How a content type field appears as a Codex manifest field (`fields[]` of the record type with id = slug, field id
+ * `field:<name>`): the manifest type is one of the Codex field types (github.com/fastygo/codex schema.FieldType), the
+ * panel type survives as a rule or a UI hint. `rules` are Codex rule names (fastygo.codex/*).
+ */
+export const CONTENT_FIELD_MANIFEST_V1: Record<ContentFieldTypeV1, { type: string; rules?: string[]; hint?: string }> = {
+  text: { type: "text" }, email: { type: "string", hint: "email" }, url: { type: "string", rules: ["fastygo.codex/uri"] },
+  textarea: { type: "textarea" }, markdown: { type: "markdown" }, number: { type: "number" },
+  money: { type: "number", rules: ["fastygo.codex/money"] }, select: { type: "select" }, relation: { type: "relation" },
+  relation_many: { type: "relation", hint: "many" }, boolean: { type: "boolean" }, date: { type: "string", hint: "date" },
+  datetime: { type: "datetime" }, image: { type: "string", hint: "image" }, file: { type: "string", hint: "file" },
+  slug: { type: "string", hint: "slug" }, json: { type: "json" }, color: { type: "string", hint: "color" },
+};
+/** The field types of the Codex manifest (schema.FieldType in github.com/fastygo/codex). */
+export const CODEX_FIELD_TYPES = ["text", "string", "textarea", "richtext", "markdown", "number", "boolean", "select", "datetime", "json", "object", "relation", "collection", "computed", "encrypted"] as const;
 /** Slugs a content type cannot take (the panel's own pages); built-in kinds and table names are refused too. */
 export const CONTENT_TYPE_RESERVED_SLUGS_V1 = ["types", "media", "login", "logout"] as const;
 /** Field names a content type cannot declare (the record's own columns). */

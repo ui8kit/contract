@@ -9,7 +9,7 @@ import addFormats from "ajv-formats";
 import { ALL_MANAGED_V1 } from "../scripts/schemas-managed-v1.ts";
 import { ALL_V04 } from "../scripts/schemas-v04.ts";
 import {
-  AGENT_SCOPES_V1, CONTENT_FIELD_TYPES_V1, MANAGED_PROGRAM_CHECKS_V1, MANAGED_SCHEMAS_V1, SCOPES_V1, TOKEN_PATTERN_V1,
+  AGENT_SCOPES_V1, CODEX_FIELD_TYPES, CONTENT_FIELD_MANIFEST_V1, CONTENT_FIELD_TYPES_V1, MANAGED_PROGRAM_CHECKS_V1, MANAGED_SCHEMAS_V1, SCOPES_V1, TOKEN_PATTERN_V1,
   managedProgramIssuesV1, managedSchemaUrlV1, scopeGrantsV1, type ManagedSchemaNameV1,
 } from "../src/managed-v1.ts";
 import { validateCollectionV04 } from "../src/validate-v04.ts";
@@ -119,6 +119,8 @@ describe("managed/v1 schemas", () => {
     const issued = { token: `bty_k3j9x2m1q8_${"x".repeat(40)}`, record: fixture("api-token") };
     expect(ajv.validate(`${managedSchemaUrlV1("api-token")}#/$defs/Issued`, issued)).toBe(true);
     expect(CONTENT_FIELD_TYPES_V1.length).toBe(18);
+    expect(Object.keys(CONTENT_FIELD_MANIFEST_V1).sort()).toEqual([...CONTENT_FIELD_TYPES_V1].sort());
+    for (const m of Object.values(CONTENT_FIELD_MANIFEST_V1)) expect(CODEX_FIELD_TYPES as readonly string[]).toContain(m.type);
   });
 
   test("commerce catalog is entry kinds: the manifest and the entries pass the core validator", () => {

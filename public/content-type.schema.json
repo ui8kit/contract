@@ -169,6 +169,75 @@
     "json": "any JSON value",
     "color": "string #rrggbb"
   },
+  "x-manifest-projection": {
+    "text": {
+      "type": "text"
+    },
+    "email": {
+      "type": "string",
+      "hint": "email"
+    },
+    "url": {
+      "type": "string",
+      "rules": [
+        "fastygo.codex/uri"
+      ]
+    },
+    "textarea": {
+      "type": "textarea"
+    },
+    "markdown": {
+      "type": "markdown"
+    },
+    "number": {
+      "type": "number"
+    },
+    "money": {
+      "type": "number",
+      "rules": [
+        "fastygo.codex/money"
+      ]
+    },
+    "select": {
+      "type": "select"
+    },
+    "relation": {
+      "type": "relation"
+    },
+    "relation_many": {
+      "type": "relation",
+      "hint": "many"
+    },
+    "boolean": {
+      "type": "boolean"
+    },
+    "date": {
+      "type": "string",
+      "hint": "date"
+    },
+    "datetime": {
+      "type": "datetime"
+    },
+    "image": {
+      "type": "string",
+      "hint": "image"
+    },
+    "file": {
+      "type": "string",
+      "hint": "file"
+    },
+    "slug": {
+      "type": "string",
+      "hint": "slug"
+    },
+    "json": {
+      "type": "json"
+    },
+    "color": {
+      "type": "string",
+      "hint": "color"
+    }
+  },
   "x-reserved-slugs": [
     "types",
     "media",
