@@ -18,11 +18,12 @@ export const managedSchemaUrlV1 = (name: ManagedSchemaNameV1) => `${SCHEMA_BASE_
 
 /**
  * Token scopes of the managed API (`SCOPES` in crates/managed/src/tokens.rs and internal/managed/tokens.go).
+ * `orders:read` is served by commerce sites only (fastygo/market internal/managed: GET /orders, GET /orders/{id}).
  * A `:write` scope grants the matching `:read` scope.
  */
 export const SCOPES_V1 = [
   "entries:read", "entries:write", "terms:read", "terms:write", "comments:read", "comments:write", "menus:read", "menus:write",
-  "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "tokens:write",
+  "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "orders:read", "tokens:write",
 ] as const;
 export type ScopeV1 = (typeof SCOPES_V1)[number];
 /** Scopes of a token created without a scope list (`AGENT_SCOPES`): every scope but `tokens:write`. */

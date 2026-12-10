@@ -144,7 +144,7 @@ Source `src/managed-v1.ts` + `scripts/schemas-managed-v1.ts`, fixtures `fixtures
 | payment, refund | `https://schema.buildy.tw/payment.schema.json`, `refund.schema.json` | payment attempts at a provider and money returned |
 | entitlement | `https://schema.buildy.tw/entitlement.schema.json` | what a paid line gives the customer (licence, purchase code, support) |
 
-- Scopes `SCOPES_V1` (= `SCOPES` of the starters, incl. `types:read` / `types:write`), `AGENT_SCOPES_V1` (every scope but `tokens:write`), `scopeGrantsV1` (a `:write` scope grants the matching `:read`), `TOKEN_PATTERN_V1` (`bty_<10>_<40>`).
+- Scopes `SCOPES_V1` (= `SCOPES` of the starters, incl. `types:read` / `types:write`; `orders:read` for the order routes of commerce sites, fastygo/market), `AGENT_SCOPES_V1` (every scope but `tokens:write`), `scopeGrantsV1` (a `:write` scope grants the matching `:read`), `TOKEN_PATTERN_V1` (`bty_<10>_<40>`).
 - After the schema, readers run `x-program-checks` (`MANAGED_PROGRAM_CHECKS_V1`, `managedProgramIssuesV1`): reserved content type slugs and field names, a select without options, a relation without target, duplicate scopes or identities, token expiry, order line and order totals, `paid_at` of a paid order, a refund amount.
 - Commerce catalog = entry kinds: product, offer (price as `fastygo.codex/money`, `currency`, optional `stock`, `sku`) and seller are `EntryV04` kinds described by a manifest (`fixtures/commerce/manifest.json`), checked by `validateCollectionV04` with `{ manifest }`.
 

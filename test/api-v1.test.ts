@@ -18,6 +18,8 @@ addFormats(ajv);
 for (const s of [...Object.values(ALL_V04), ...Object.values(ALL_MANAGED_V1)]) ajv.addSchema(s as object);
 
 // The routes crates/managed/src/http.rs (fastyrusty/starter, the reference) serves and describes in its openapi.json.
+/** Order routes of commerce sites (fastygo/market internal/managed), scope orders:read. */
+const COMMERCE_ROUTES = ["get /orders", "get /orders/{id}"];
 const RUST_ROUTES = [
   "get /manifest", "get /entries", "post /entries", "get /entries/{id}", "put /entries/{id}", "patch /entries/{id}", "delete /entries/{id}",
   "get /terms", "post /terms", "get /terms/{id}", "put /terms/{id}", "delete /terms/{id}", "get /taxonomies",
@@ -44,7 +46,7 @@ describe("openapi.json", () => {
 
   test("describes every route of the reference implementation, and nothing else", () => {
     const ops = Object.entries(openapi.paths).flatMap(([p, item]) => Object.keys(item).map((m) => `${m} ${p}`));
-    expect(ops.filter((o) => o !== "get /openapi.json").sort()).toEqual([...RUST_ROUTES].sort());
+    expect(ops.filter((o) => o !== "get /openapi.json").sort()).toEqual([...RUST_ROUTES, ...COMMERCE_ROUTES].sort());
     for (const [p, item] of Object.entries(openapi.paths)) for (const [m, op] of Object.entries(item as Record<string, any>)) {
       expect([`${m} ${p}`, Object.keys(op.responses).length > 0, typeof op.operationId]).toEqual([`${m} ${p}`, true, "string"]);
       for (const s of op.security) for (const scopes of Object.values(s) as string[][]) for (const sc of scopes) expect(SCOPES_V1 as readonly string[]).toContain(sc);

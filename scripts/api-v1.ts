@@ -1,6 +1,7 @@
 // Source of the API documents published next to the schemas (profile managed/v1):
 //   - openapi.json: OpenAPI 3.1 of the managed API /api/v1/* as fastyrusty/starter crates/managed (the reference) and
-//     fastygo/laravel-starter internal/managed (its twin) serve it; record bodies $ref the Codex schemas by URL;
+//     fastygo/laravel-starter internal/managed (its twin) serve it, plus the order routes fastygo/market
+//     internal/managed serves (commerce sites, scope orders:read); record bodies $ref the Codex schemas by URL;
 //   - mcp-tools.schema.json + mcp-tools.json: the buildytech/mcp tools manifest (vendored at v0.1.0, api/vendor/) and the
 //     proposed tools for the routes the starters already serve and the contract has no tool for yet.
 // `bun run gen` writes api/openapi.json, api/mcp-tools.json, schemas/mcp-tools.schema.json and their public/ copies.
@@ -83,6 +84,7 @@ export const openapi = {
   "x-implementations": [
     { name: "fastyrusty/starter", path: "crates/managed", role: "reference" },
     { name: "fastygo/laravel-starter", path: "internal/managed", role: "twin" },
+    { name: "fastygo/market", path: "internal/managed", role: "commerce" },
   ],
   servers: [{ url: "{origin}/api/v1", variables: { origin: { default: "https://example.com", description: "The site origin" } } }],
   security: [{}, { bearer: [] }],
@@ -98,6 +100,7 @@ export const openapi = {
     { name: "revisions", description: "Entry snapshots, one per save (revision.schema.json), and restore" },
     { name: "graph", description: "The site graph for Studio and agents (not a Codex record)" },
     { name: "tokens", description: "API tokens (api-token.schema.json)" },
+    { name: "orders", description: "Orders of a commerce site (order.schema.json): read only, never edited as content; customer_email is personal data, so every order route needs orders:read" },
   ],
   paths: {
     "/manifest": { get: { ...read("Record types of the running site (a runtime content type's record id is its slug)", $ref("manifest")), tags: ["discovery"] } },
@@ -184,6 +187,12 @@ export const openapi = {
       },
     },
     "/tokens/{id}": { delete: { ...write("Revoke a token at once", "tokens:write", 204, null, undefined, [pathId()]), tags: ["tokens"] } },
+    "/orders": {
+      get: { ...read("Orders, newest first, with their lines (commerce sites)", list($ref("order")), [param("status", "Order status (pending, awaiting_payment, paid, fulfilled, cancelled, refund_pending, refunded, disputed)"), param("customer_email", "Exact customer email, case-insensitive"), param("q", "Part of the order number"), ...paging], "orders:read"), tags: ["orders"] },
+    },
+    "/orders/{id}": {
+      get: { ...read("One order with its lines, by id or number", $ref("order"), [pathId("id", "Order id or number")], "orders:read", { 404: R[404] }), tags: ["orders"] },
+    },
   },
   components: {
     securitySchemes: {
@@ -219,6 +228,7 @@ export const OPERATION_IDS: Record<string, string> = {
   "get /media": "listMedia", "post /media": "uploadMedia", "delete /media/{id}": "deleteMedia",
   "get /revisions": "listRevisions", "get /revisions/{id}": "getRevision", "post /revisions/{id}/restore": "restoreRevision",
   "get /graph": "getGraph", "get /tokens": "listTokens", "post /tokens": "createToken", "delete /tokens/{id}": "revokeToken",
+  "get /orders": "listOrders", "get /orders/{id}": "getOrder",
 };
 for (const [p, item] of Object.entries(openapi.paths as Record<string, Record<string, Record<string, unknown>>>))
   for (const [m, op] of Object.entries(item)) item[m] = { operationId: OPERATION_IDS[`${m} ${p}`], ...op };
@@ -239,6 +249,7 @@ export const mcpProposed = {
   scopes: [
     { name: "types:read", description: "Read the runtime content types and their fields." },
     { name: "types:write", description: "Create, change and delete runtime content types (implies types:read); deleting a type deletes its records." },
+    { name: "orders:read", description: "Read the orders of a commerce site with their lines and customer emails (personal data)." },
   ],
   tools: [
     { name: "list_content_types", title: "List content types", task: "See which runtime content types exist and their fields", description: "The runtime content types (made in /admin/types or with create_content_type) with their fields and record counts. Their records are entries of kind = slug with metadata {\"field:<name>\": {value}}.", scope: "types:read", recommended: false, route: "GET /content-types", inputSchema: { type: "object", properties: {}, additionalProperties: false } },

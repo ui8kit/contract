@@ -52,6 +52,7 @@
           "revisions:read",
           "types:read",
           "types:write",
+          "orders:read",
           "tokens:write"
         ]
       },
@@ -99,6 +100,7 @@
         "revisions:read",
         "types:read",
         "types:write",
+        "orders:read",
         "tokens:write"
       ]
     },
@@ -137,6 +139,7 @@
     "revisions:read",
     "types:read",
     "types:write",
+    "orders:read",
     "tokens:write"
   ],
   "x-agent-scopes": [
@@ -154,7 +157,8 @@
     "graph:read",
     "revisions:read",
     "types:read",
-    "types:write"
+    "types:write",
+    "orders:read"
   ],
   "x-token-days": {
     "default": 90,

@@ -107,7 +107,7 @@ describe("managed/v1 schemas", () => {
 
   test("scopes and tokens agree with the starters", () => {
     // crates/managed/src/tokens.rs SCOPES, in its order (the Go twin adds types:* to the buildytech/mcp scopes)
-    expect([...SCOPES_V1]).toEqual(["entries:read", "entries:write", "terms:read", "terms:write", "comments:read", "comments:write", "menus:read", "menus:write", "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "tokens:write"]);
+    expect([...SCOPES_V1]).toEqual(["entries:read", "entries:write", "terms:read", "terms:write", "comments:read", "comments:write", "menus:read", "menus:write", "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "orders:read", "tokens:write"]);
     expect(AGENT_SCOPES_V1).toEqual(SCOPES_V1.filter((s) => s !== "tokens:write"));
     expect(ALL_MANAGED_V1["api-token"]["x-scopes"]).toEqual([...SCOPES_V1]);
     expect(scopeGrantsV1(["entries:write"], "entries:read")).toBe(true);

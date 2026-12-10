@@ -756,6 +756,10 @@
       {
         "name": "types:write",
         "description": "Create, change and delete runtime content types (implies types:read); deleting a type deletes its records."
+      },
+      {
+        "name": "orders:read",
+        "description": "Read the orders of a commerce site with their lines and customer emails (personal data)."
       }
     ],
     "tools": [

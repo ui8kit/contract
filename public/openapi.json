@@ -23,6 +23,11 @@
       "name": "fastygo/laravel-starter",
       "path": "internal/managed",
       "role": "twin"
+    },
+    {
+      "name": "fastygo/market",
+      "path": "internal/managed",
+      "role": "commerce"
     }
   ],
   "servers": [
@@ -86,6 +91,10 @@
     {
       "name": "tokens",
       "description": "API tokens (api-token.schema.json)"
+    },
+    {
+      "name": "orders",
+      "description": "Orders of a commerce site (order.schema.json): read only, never edited as content; customer_email is personal data, so every order route needs orders:read"
     }
   ],
   "paths": {
@@ -2910,6 +2919,7 @@
                         "revisions:read",
                         "types:read",
                         "types:write",
+                        "orders:read",
                         "tokens:write"
                       ]
                     },
@@ -3004,6 +3014,164 @@
           "tokens"
         ]
       }
+    },
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "Orders, newest first, with their lines (commerce sites)",
+        "security": [
+          {
+            "bearer": [
+              "orders:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Order status (pending, awaiting_payment, paid, fulfilled, cancelled, refund_pending, refunded, disputed)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_email",
+            "in": "query",
+            "required": false,
+            "description": "Exact customer email, case-insensitive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the order number",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page, from 1",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "page",
+                    "per_page",
+                    "total"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "https://schema.buildy.tw/order.schema.json"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "per_page": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "One order with its lines, by id or number",
+        "security": [
+          {
+            "bearer": [
+              "orders:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order id or number",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schema.buildy.tw/order.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "orders"
+        ]
+      }
     }
   },
   "components": {
@@ -3012,7 +3180,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "bty_<10-char prefix>_<40-char secret>",
-        "description": "Scopes: entries:read, entries:write, terms:read, terms:write, comments:read, comments:write, menus:read, menus:write, settings:read, settings:write, media:write, graph:read, revisions:read, types:read, types:write, tokens:write. Only the SHA-256 of the secret is stored. Tokens expire (default 90 days, at most 365)."
+        "description": "Scopes: entries:read, entries:write, terms:read, terms:write, comments:read, comments:write, menus:read, menus:write, settings:read, settings:write, media:write, graph:read, revisions:read, types:read, types:write, orders:read, tokens:write. Only the SHA-256 of the secret is stored. Tokens expire (default 90 days, at most 365)."
       }
     },
     "schemas": {
