@@ -151,7 +151,7 @@ Source `src/managed-v1.ts` + `scripts/schemas-managed-v1.ts`, fixtures `fixtures
 ### API documents
 
 - `https://schema.buildy.tw/openapi.json` (`api/openapi.json`, source `scripts/api-v1.ts`): OpenAPI 3.1 of `/api/v1/*`: entries, content types, terms and taxonomies, comments, menus, settings (with `GET|PUT /settings/{key}`), media (with `DELETE`), revisions (with `POST /revisions/{id}/restore`), the site graph, tokens and the manifest. Record bodies `$ref` the schemas above and the core schemas by URL. A test checks that it describes exactly the routes of the reference implementation, that every `$ref` resolves and every scope is known.
-- `https://schema.buildy.tw/mcp-tools.json` (`api/mcp-tools.json`) with its schema `https://schema.buildy.tw/mcp-tools.schema.json`: the 28 tools of buildytech/mcp contract v0.1.0 (vendored verbatim in `api/vendor/`; buildytech/mcp stays their source of truth) and `proposed`: `list_/get_/create_/update_/delete_content_type`, `restore_revision`, `delete_media`, `get_setting`, `set_setting` and the scopes `types:read` / `types:write`, each mapped to the REST route both starters already serve.
+- `https://schema.buildy.tw/mcp-tools.json` (`api/mcp-tools.json`) with its schema `https://schema.buildy.tw/mcp-tools.schema.json`: the 37 tools of buildytech/mcp contract 0.3.0 (commit `1ffefbd`, not tagged yet; vendored verbatim in `api/vendor/`, `source` names the commit; buildytech/mcp stays their source of truth) and `proposed`: the scopes `orders:read` and `users:read`, which have no MCP tool yet.
 
 ## Issue codes
 

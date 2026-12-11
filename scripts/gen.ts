@@ -44,14 +44,14 @@ export function render(): Record<string, string> {
     out[`schemas/${name}.schema.json`] = json(schema);
     out[`public/${name}.schema.json`] = json(schema);
   }
-  // API documents (scripts/api-v1.ts): OpenAPI 3.1 of /api/v1 and the MCP tools manifest (buildytech/mcp v0.1.0 + proposed).
+  // API documents (scripts/api-v1.ts): OpenAPI 3.1 of /api/v1 and the MCP tools manifest (buildytech/mcp contract 0.3.0 + proposed).
   out["schemas/mcp-tools.schema.json"] = json(mcpToolsSchema);
   out["public/mcp-tools.schema.json"] = json(mcpToolsSchema);
   for (const [name, doc] of [["openapi", openapi], ["mcp-tools", mcpTools]] as const) {
     out[`api/${name}.json`] = json(doc);
     out[`public/${name}.json`] = json(doc);
   }
-  const docs = [["openapi.json", "OpenAPI 3.1 of the managed site API /api/v1 (Laravel Rust and Laravel Go starters)"], ["mcp-tools.json", "MCP tools of a managed site (buildytech/mcp v0.1.0) and the proposed additions"]]
+  const docs = [["openapi.json", "OpenAPI 3.1 of the managed site API /api/v1 (Laravel Rust and Laravel Go starters)"], ["mcp-tools.json", "MCP tools of a managed site (buildytech/mcp contract 0.3.0) and the proposed additions"]]
     .map(([f, d]) => `      <tr><td>${d}</td><td><a href="/${f}">${SCHEMA_BASE_URL}/${f}</a></td></tr>`).join("\n");
   const rows = [...Object.keys(ALL_V04), "view", "page-spec", "page-patch", "page-spec-v2", "page-patch-v2", "session", "session-v2", "collection", "block-contract", ...Object.keys(ALL_MANAGED_V1), "mcp-tools"].map((n) => `      <tr><td>${n}</td><td><a href="/${n}.schema.json">${SCHEMA_BASE_URL}/${n}.schema.json</a></td></tr>`).join("\n");
   out["public/index.html"] = `<!doctype html>

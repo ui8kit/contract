@@ -2,7 +2,7 @@
 //   - openapi.json: OpenAPI 3.1 of the managed API /api/v1/* as fastyrusty/starter crates/managed (the reference) and
 //     fastygo/laravel-starter internal/managed (its twin) serve it, plus the order routes fastygo/market
 //     internal/managed serves (commerce sites, scope orders:read); record bodies $ref the Codex schemas by URL;
-//   - mcp-tools.schema.json + mcp-tools.json: the buildytech/mcp tools manifest (vendored at v0.1.0, api/vendor/) and the
+//   - mcp-tools.schema.json + mcp-tools.json: the buildytech/mcp tools manifest (contract 0.3.0, vendored at a commit in api/vendor/) and the
 //     proposed tools for the routes the starters already serve and the contract has no tool for yet.
 // `bun run gen` writes api/openapi.json, api/mcp-tools.json, schemas/mcp-tools.schema.json and their public/ copies.
 import fs from "node:fs";
@@ -248,33 +248,22 @@ for (const [p, item] of Object.entries(openapi.paths as Record<string, Record<st
 // ---------------------------------------------------------------- MCP tools
 
 const root = path.resolve(import.meta.dir, "..");
-export const MCP_VENDORED = "api/vendor/buildytech-mcp-tools-v0.1.0.json";
+/** buildytech/mcp contract/tools.json at this commit (contract 0.3.0, not tagged), vendored verbatim. */
+export const MCP_SOURCE = { repo: "https://github.com/buildytech/mcp", commit: "1ffefbd8990d683f55e573c879705c887e3c2bc8" };
+export const MCP_VENDORED = "api/vendor/buildytech-mcp-tools-1ffefbd.json";
 export const mcpUpstream = JSON.parse(fs.readFileSync(path.join(root, MCP_VENDORED), "utf8"));
-const idOnly = (description: string) => ({ type: "object", properties: { id: { type: "string", description } }, required: ["id"], additionalProperties: false });
-const typeFields = { type: "array", description: "Fields [{name, label, type, required, options, relation, help}] (https://schema.buildy.tw/content-type.schema.json); type is one of " + CONTENT_FIELD_TYPES_V1.join(", "), items: { type: "object" } };
 
-/** Tools for routes the starters already serve that buildytech/mcp v0.1.0 has no tool for (proposed, not in the contract yet). */
+/** Scopes of REST routes that buildytech/mcp has no tool for (proposed, not in the contract yet). The nine tools proposed
+ * here before (content types, restore_revision, delete_media, get_setting, set_setting) are in buildytech/mcp 0.3.0. */
 export const mcpProposed = {
   basedOn: `${mcpUpstream.version}`,
   status: "proposed",
   note: "Additions for buildytech/mcp: each tool maps to a REST route both starters serve (openapi.json). They land in buildytech/mcp first (contract, both starters' handlers, the conformance suite), then here.",
   scopes: [
-    { name: "types:read", description: "Read the runtime content types and their fields." },
-    { name: "types:write", description: "Create, change and delete runtime content types (implies types:read); deleting a type deletes its records." },
     { name: "orders:read", description: "Read the orders of a commerce site with their lines and customer emails (personal data)." },
     { name: "users:read", description: "Read the site's users and roles with emails and sign-in identities (personal data); never given by default." },
   ],
-  tools: [
-    { name: "list_content_types", title: "List content types", task: "See which runtime content types exist and their fields", description: "The runtime content types (made in /admin/types or with create_content_type) with their fields and record counts. Their records are entries of kind = slug with metadata {\"field:<name>\": {value}}.", scope: "types:read", recommended: false, route: "GET /content-types", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
-    { name: "get_content_type", title: "Get a content type", task: "Read one content type's fields before writing its records", description: "One runtime content type by id or slug.", scope: "types:read", recommended: false, route: "GET /content-types/{id}", inputSchema: idOnly("Content type id or slug") },
-    { name: "create_content_type", title: "Create a content type", task: "Add a new kind of record with its own fields", description: "Create a runtime content type. The slug becomes the entry kind of its records; it starts with a letter and is not a built-in kind, a table or a panel page.", scope: "types:write", recommended: false, route: "POST /content-types", inputSchema: { type: "object", properties: { name: { type: "string", description: "Display name" }, slug: { type: "string", description: "Lowercase words joined by dashes" }, description: { type: "string" }, icon: { type: "string", description: "Lucide icon name" }, fields: typeFields }, required: ["name", "slug", "fields"], additionalProperties: false } },
-    { name: "update_content_type", title: "Update a content type", task: "Rename a type or change its fields", description: "Change the keys you send; fields replaces the whole list. Records keep their documents.", scope: "types:write", recommended: false, route: "PUT /content-types/{id}", inputSchema: { type: "object", properties: { id: { type: "string", description: "Content type id or slug" }, name: { type: "string" }, slug: { type: "string" }, description: { type: "string" }, icon: { type: "string" }, fields: typeFields }, required: ["id"], additionalProperties: false } },
-    { name: "delete_content_type", title: "Delete a content type", task: "Remove a type and all its records", description: "Delete a runtime content type and its records (each record's last snapshot stays as a revision).", scope: "types:write", recommended: false, route: "DELETE /content-types/{id}", inputSchema: idOnly("Content type id or slug") },
-    { name: "restore_revision", title: "Restore a revision", task: "Undo changes: put an entry back to an old snapshot", description: "Put the entry back to this revision's snapshot as a new version (reason restored); a deleted entry is re-created with its id.", scope: "entries:write", recommended: true, route: "POST /revisions/{id}/restore", inputSchema: { type: "object", properties: { id: { type: "string", description: "Revision id" }, version: { type: "integer", description: "The entry version you read (checked only when the site enforces versions)" } }, required: ["id"], additionalProperties: false } },
-    { name: "delete_media", title: "Delete a media file", task: "Remove an uploaded image", description: "Delete an uploaded file and its row. Links to it in entries are not changed: update those entries first.", scope: "media:write", recommended: true, route: "DELETE /media/{id}", inputSchema: idOnly("Media id") },
-    { name: "get_setting", title: "Get a setting", task: "Read one settings value by key", description: "One settings row {key, value, version, updated_at}.", scope: "settings:read", recommended: true, route: "GET /settings/{key}", inputSchema: { type: "object", properties: { key: { type: "string", description: "Settings key, ^[a-z][a-z0-9_]{0,79}$" } }, required: ["key"], additionalProperties: false } },
-    { name: "set_setting", title: "Set a setting", task: "Change one settings value by key", description: "Set one settings row (created when missing); value is a string, number or boolean, null clears. title and site_name are refused (the title is SITE_NAME).", scope: "settings:write", recommended: false, route: "PUT /settings/{key}", inputSchema: { type: "object", properties: { key: { type: "string", description: "Settings key" }, value: { type: ["string", "number", "boolean", "null"] } }, required: ["key", "value"], additionalProperties: false } },
-  ],
+  tools: [] as { name: string; scope: string; route: string }[],
 };
 
 export const mcpToolsSchema = (() => {
@@ -292,7 +281,7 @@ export const mcpToolsSchema = (() => {
     additionalProperties: false,
     properties: {
       ...upstream.properties,
-      source: { type: "object", additionalProperties: false, required: ["repo", "tag", "commit"], properties: { repo: { type: "string" }, tag: { type: "string" }, commit: { type: "string", pattern: "^[0-9a-f]{40}$" } } },
+      source: { type: "object", additionalProperties: false, required: ["repo", "commit"], properties: { repo: { type: "string" }, tag: { type: "string", description: "The git tag, when the commit is a release" }, commit: { type: "string", pattern: "^[0-9a-f]{40}$" } } },
       proposed: {
         type: "object", additionalProperties: false, required: ["basedOn", "status", "scopes", "tools"],
         properties: { basedOn: upstream.properties.version, status: { const: "proposed" }, note: { type: "string" }, scopes: upstream.properties.scopes, tools: { type: "array", items: proposedTool } },
@@ -304,6 +293,6 @@ export const mcpToolsSchema = (() => {
 export const mcpTools = {
   $schema: url("mcp-tools"),
   ...Object.fromEntries(Object.entries(mcpUpstream).filter(([k]) => k !== "$schema")),
-  source: { repo: "https://github.com/buildytech/mcp", tag: "v0.1.0", commit: "7af5c877a63ffd29677c7ea2ae89e342beb86033" },
+  source: MCP_SOURCE,
   proposed: mcpProposed,
 };

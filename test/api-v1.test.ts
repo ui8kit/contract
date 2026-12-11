@@ -1,5 +1,5 @@
 // API documents of managed/v1: openapi.json (the /api/v1 routes of the starters, record bodies by schema URL) and
-// mcp-tools.json (buildytech/mcp v0.1.0 tools, vendored, plus the proposed additions). Generated files are the source,
+// mcp-tools.json (buildytech/mcp contract 0.3.0 tools, vendored, plus the proposed additions). Generated files are the source,
 // every $ref resolves, every route of the reference implementation is described, and every scope is a known scope.
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
@@ -89,15 +89,16 @@ describe("openapi.json", () => {
 });
 
 describe("mcp-tools.json", () => {
-  test("generated files are the source; the upstream part is buildytech/mcp v0.1.0 verbatim", () => {
+  test("generated files are the source; the upstream part is buildytech/mcp contract 0.3.0 verbatim", () => {
     expect(read("public/mcp-tools.json")).toEqual(JSON.parse(JSON.stringify(mcpTools)));
     expect(read("api/mcp-tools.json")).toEqual(read("public/mcp-tools.json"));
     expect(read("schemas/mcp-tools.schema.json")).toEqual(JSON.parse(JSON.stringify(mcpToolsSchema)));
     expect(read("public/mcp-tools.schema.json")).toEqual(read("schemas/mcp-tools.schema.json"));
     const upstream = read(MCP_VENDORED);
     for (const k of ["version", "server", "scopes", "presets", "tools"]) expect((mcpTools as any)[k]).toEqual(upstream[k]);
-    expect(upstream.version).toBe("0.1.0");
-    expect(upstream.tools.length).toBe(28);
+    expect(upstream.version).toBe("0.3.0");
+    expect(upstream.tools.length).toBe(37);
+    expect(MCP_VENDORED).toContain(mcpTools.source.commit.slice(0, 7));
   });
 
   test("validates against its schema and the upstream contract schema", () => {
@@ -107,21 +108,23 @@ describe("mcp-tools.json", () => {
     expect([ajv.validate(contract, upstream), ajv.errors ?? null]).toEqual([true, null]);
   });
 
-  test("proposed tools: new names, known scopes, a route both starters serve", () => {
+  test("scopes: the contract's and the proposed ones are SCOPES_V1; tools map to REST routes both starters serve", () => {
     const upstream = read(MCP_VENDORED);
     const names = new Set(upstream.tools.map((t: any) => t.name));
     const scopes = new Set([...upstream.scopes.map((s: any) => s.name), ...mcpTools.proposed.scopes.map((s) => s.name)]);
     expect([...scopes].sort()).toEqual([...SCOPES_V1].sort());
-    expect(mcpTools.proposed.tools.map((t) => t.name)).toEqual([
-      "list_content_types", "get_content_type", "create_content_type", "update_content_type", "delete_content_type",
-      "restore_revision", "delete_media", "get_setting", "set_setting",
-    ]);
-    for (const t of mcpTools.proposed.tools) {
-      expect(names.has(t.name)).toBe(false);
-      expect(scopes.has(t.scope)).toBe(true);
-      const [method, route] = t.route.split(" ");
-      expect([t.name, Boolean((openapi.paths as any)[route]?.[method.toLowerCase()])]).toEqual([t.name, true]);
-    }
+    expect(mcpTools.proposed.scopes.map((s) => s.name)).toEqual(["orders:read", "users:read"]);
+    expect(mcpTools.proposed.tools).toEqual([]);
     for (const t of upstream.tools) if (t.scope) expect(scopes.has(t.scope)).toBe(true);
+    // The tools that came in 0.3.0 from the proposed part of this file, with their REST routes.
+    const routes: Record<string, string> = {
+      list_content_types: "GET /content-types", get_content_type: "GET /content-types/{id}", create_content_type: "POST /content-types",
+      update_content_type: "PUT /content-types/{id}", delete_content_type: "DELETE /content-types/{id}", restore_revision: "POST /revisions/{id}/restore",
+      delete_media: "DELETE /media/{id}", get_setting: "GET /settings/{key}", set_setting: "PUT /settings/{key}",
+    };
+    for (const [name, r] of Object.entries(routes)) {
+      const [method, route] = r.split(" ");
+      expect([name, names.has(name), Boolean((openapi.paths as any)[route]?.[method.toLowerCase()])]).toEqual([name, true, true]);
+    }
   });
 });
