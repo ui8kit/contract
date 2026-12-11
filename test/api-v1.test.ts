@@ -98,7 +98,7 @@ describe("mcp-tools.json", () => {
     for (const k of ["version", "server", "scopes", "presets", "tools"]) expect((mcpTools as any)[k]).toEqual(upstream[k]);
     expect(upstream.version).toBe("0.3.0");
     expect(upstream.tools.length).toBe(37);
-    expect(MCP_VENDORED).toContain(mcpTools.source.commit.slice(0, 7));
+    expect(MCP_VENDORED).toBe("api/vendor/buildytech-mcp-tools-" + mcpTools.source.tag + ".json");
   });
 
   test("validates against its schema and the upstream contract schema", () => {

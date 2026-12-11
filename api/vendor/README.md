@@ -1,8 +1,8 @@
 # Vendored sources
 
-`buildytech-mcp-tools-1ffefbd.json` is `contract/tools.json` of
+`buildytech-mcp-tools-v0.3.0.json` is `contract/tools.json` of
 [buildytech/mcp](https://github.com/buildytech/mcp) at commit
-`1ffefbd8990d683f55e573c879705c887e3c2bc8` (contract 0.3.0: 37 tools, 16 scopes; not tagged yet),
+`baba47d55cbaf2b08f5eb6676744cc4c7596ff4f` (tag `v0.3.0`, contract 0.3.0: 37 tools, 16 scopes),
 copied verbatim, and `contract.schema.json` is its `contract/contract.schema.json` at the same commit
 (unchanged since `v0.1.0`; the schema of that file; `mcp-tools.schema.json` extends it with `source`
 and `proposed`). buildytech/mcp stays the source of truth of the MCP tools; `scripts/api-v1.ts`

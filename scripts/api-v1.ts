@@ -248,9 +248,9 @@ for (const [p, item] of Object.entries(openapi.paths as Record<string, Record<st
 // ---------------------------------------------------------------- MCP tools
 
 const root = path.resolve(import.meta.dir, "..");
-/** buildytech/mcp contract/tools.json at this commit (contract 0.3.0, not tagged), vendored verbatim. */
-export const MCP_SOURCE = { repo: "https://github.com/buildytech/mcp", commit: "1ffefbd8990d683f55e573c879705c887e3c2bc8" };
-export const MCP_VENDORED = "api/vendor/buildytech-mcp-tools-1ffefbd.json";
+/** buildytech/mcp contract/tools.json at tag v0.3.0 (contract 0.3.0, commit 1ffefbd plus the dated CHANGELOG), vendored verbatim. */
+export const MCP_SOURCE = { repo: "https://github.com/buildytech/mcp", tag: "v0.3.0", commit: "baba47d55cbaf2b08f5eb6676744cc4c7596ff4f" };
+export const MCP_VENDORED = "api/vendor/buildytech-mcp-tools-v0.3.0.json";
 export const mcpUpstream = JSON.parse(fs.readFileSync(path.join(root, MCP_VENDORED), "utf8"));
 
 /** Scopes of REST routes that buildytech/mcp has no tool for (proposed, not in the contract yet). The nine tools proposed
