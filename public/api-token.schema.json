@@ -29,8 +29,8 @@
     },
     "prefix": {
       "type": "string",
-      "pattern": "^[a-z0-9]{10}$",
-      "description": "The lookup prefix (the 10 characters after bty_)"
+      "pattern": "^bty_[a-z0-9]{10}$",
+      "description": "The lookup prefix: bty_ and the 10 characters after it (the first 14 characters of the secret), as the starters and fastygo/market store and list it"
     },
     "scopes": {
       "type": "array",

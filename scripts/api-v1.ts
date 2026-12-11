@@ -75,7 +75,7 @@ export const openapi = {
       "Without a token: published content only. With `Authorization: Bearer bty_<prefix>_<secret>`: what the token's scopes allow; a :write scope implies the matching :read.",
       "Lists answer {data, page, per_page, total}. Errors answer {error, message}; a write refused for one field {error: \"invalid\", field, message} (422). A malformed, unknown, revoked or expired token is a 401 with WWW-Authenticate: Bearer realm=\"buildy\".",
       "Writes answer the stored record with its new version (ETag W/\"<n>\") and X-Buildy-Conflict-Policy; X-Buildy-Source: studio|agent (else api) is recorded on the revision.",
-      "The site also serves GET /api/v1/openapi.json, its own short description of the same routes.",
+      "The site serves this document at GET /api/v1/openapi.json and its MCP tools at GET /api/v1/mcp-tools.json.",
     ].join("\n\n"),
     license: { name: "MIT", identifier: "MIT" },
   },
@@ -104,7 +104,8 @@ export const openapi = {
   ],
   paths: {
     "/manifest": { get: { ...read("Record types of the running site (a runtime content type's record id is its slug)", $ref("manifest")), tags: ["discovery"] } },
-    "/openapi.json": { get: { ...read("The site's own description of these routes", { type: "object" }), tags: ["discovery"] } },
+    "/openapi.json": { get: { ...read("This document as the site serves it (servers /api/v1; the order routes only on a commerce site)", { type: "object" }), tags: ["discovery"] } },
+    "/mcp-tools.json": { get: { ...read("The MCP tools the site's POST /mcp serves (this contract's mcp-tools.json, only the tools the site implements)", $ref("mcp-tools")), tags: ["discovery"] } },
     "/dictionary": { get: { ...read("UI strings", $ref("dictionary"), [param("locale", "BCP 47 locale")]), tags: ["discovery"] } },
     "/entries": {
       get: { ...read("Entries: published ones; every status with entries:read", list($ref("entry")), [param("kind", "Entry kind (post, page, a content type slug, ...)"), param("status", "Entry status"), param("q", "Search in title and content"), param("locale", "BCP 47 locale"), param("visibility", "public or private"), ...paging]), tags: ["entries"] },
@@ -218,7 +219,7 @@ export const openapi = {
 
 /** operationId of every operation (stable: clients generate method names from them). */
 export const OPERATION_IDS: Record<string, string> = {
-  "get /manifest": "getManifest", "get /openapi.json": "getOpenapi", "get /dictionary": "getDictionary",
+  "get /manifest": "getManifest", "get /openapi.json": "getOpenapi", "get /mcp-tools.json": "getMcpTools", "get /dictionary": "getDictionary",
   "get /entries": "listEntries", "post /entries": "createEntry", "get /entries/{id}": "getEntry", "put /entries/{id}": "updateEntry", "patch /entries/{id}": "patchEntry", "delete /entries/{id}": "deleteEntry",
   "get /content-types": "listContentTypes", "post /content-types": "createContentType", "get /content-types/{id}": "getContentType", "put /content-types/{id}": "updateContentType", "delete /content-types/{id}": "deleteContentType",
   "get /terms": "listTerms", "post /terms": "createTerm", "get /terms/{id}": "getTerm", "put /terms/{id}": "updateTerm", "delete /terms/{id}": "deleteTerm", "get /taxonomies": "listTaxonomies",

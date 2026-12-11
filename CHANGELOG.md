@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed (managed/v1): `api-token.schema.json` `prefix` is `^bty_[a-z0-9]{10}$` (`TOKEN_PREFIX_PATTERN_V1`): `bty_` and the 10 lookup characters, the first 14 characters of the secret, as both starters and fastygo/market store and list it (the schema said the bare 10 characters, so every real `GET /tokens` answer failed it; found by the starters' contract check). Fixture `fixtures/managed/api-token.json` follows.
+- Added (managed/v1, additive): `GET /mcp-tools.json` (`getMcpTools`, tag `discovery`, body `mcp-tools.schema.json`) in `api/openapi.json`: the MCP tools a site's `POST /mcp` serves; `GET /openapi.json` is this document as the site serves it (`servers` `/api/v1`, the order routes only on a commerce site). The starters serve both from their vendored copy of this package's files.
 - Added (managed/v1, additive): the order routes of commerce sites in `api/openapi.json`: `GET /orders` (`listOrders`: newest first with their lines, filters `status`, `customer_email`, `q` on the number, paging) and `GET /orders/{id}` (`getOrder`: by id or number), tag `orders`, bodies `order.schema.json`; both need the new scope `orders:read` (customer emails are personal data), added to `SCOPES_V1` before `tokens:write` (so `api-token.schema.json` and `role.schema.json` list it) and to the `proposed` scopes of `mcp-tools.json`. Implementation `fastygo/market` `internal/managed` (`x-implementations`, role `commerce`); the starters do not serve these routes. No version bump.
 
 ## 0.7.0 (2026-12-11)

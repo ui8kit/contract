@@ -134,7 +134,7 @@ export const apiToken = {
   ...meta("api-token", "API token", "A stored API token as the API lists it: never the secret, never its hash. The bearer secret (bty_<prefix>_<secret>) is answered once on creation; only the SHA-256 of the secret is stored."),
   ...closed(["id", "name", "prefix", "scopes", "expires_at", "created_at"], {
     id: nonEmpty, name: nonEmpty,
-    prefix: { type: "string", pattern: TOKEN_PREFIX_PATTERN_V1, description: "The lookup prefix (the 10 characters after bty_)" },
+    prefix: { type: "string", pattern: TOKEN_PREFIX_PATTERN_V1, description: "The lookup prefix: bty_ and the 10 characters after it (the first 14 characters of the secret), as the starters and fastygo/market store and list it" },
     scopes: { ...scopes, minItems: 1 },
     expires_at: time, revoked_at: time, last_used_at: { ...time, description: "Recorded at most once a minute" },
     user_id: { ...nonEmpty, description: "The user the token acts for, when the host binds tokens to users" },

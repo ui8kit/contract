@@ -37,7 +37,8 @@ export function scopeGrantsV1(scopes: readonly string[], scope: string): boolean
 
 /** The bearer secret shown once: `bty_` + 10-char lookup prefix + `_` + 40-char secret (lowercase a-z and 0-9). */
 export const TOKEN_PATTERN_V1 = "^bty_[a-z0-9]{10}_[a-z0-9]{40}$";
-export const TOKEN_PREFIX_PATTERN_V1 = "^[a-z0-9]{10}$";
+/** The stored lookup prefix the API lists: `bty_` and the 10 characters after it (the first 14 characters of the secret). */
+export const TOKEN_PREFIX_PATTERN_V1 = "^bty_[a-z0-9]{10}$";
 /** Default and longest lifetime of a token, in days. */
 export const TOKEN_DAYS_V1 = { default: 90, max: 365 } as const;
 

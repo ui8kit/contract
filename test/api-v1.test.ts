@@ -15,13 +15,13 @@ const root = path.resolve(import.meta.dir, "..");
 const read = (rel: string) => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 addFormats(ajv);
-for (const s of [...Object.values(ALL_V04), ...Object.values(ALL_MANAGED_V1)]) ajv.addSchema(s as object);
+for (const s of [...Object.values(ALL_V04), ...Object.values(ALL_MANAGED_V1), mcpToolsSchema]) ajv.addSchema(s as object);
 
 // The routes crates/managed/src/http.rs (fastyrusty/starter, the reference) serves and describes in its openapi.json.
 /** Order routes of commerce sites (fastygo/market internal/managed), scope orders:read. */
 const COMMERCE_ROUTES = ["get /orders", "get /orders/{id}"];
 const RUST_ROUTES = [
-  "get /manifest", "get /entries", "post /entries", "get /entries/{id}", "put /entries/{id}", "patch /entries/{id}", "delete /entries/{id}",
+  "get /manifest", "get /mcp-tools.json", "get /entries", "post /entries", "get /entries/{id}", "put /entries/{id}", "patch /entries/{id}", "delete /entries/{id}",
   "get /terms", "post /terms", "get /terms/{id}", "put /terms/{id}", "delete /terms/{id}", "get /taxonomies",
   "get /comments", "post /comments", "get /comments/{id}", "put /comments/{id}", "delete /comments/{id}",
   "get /menus", "get /menus/{id}", "put /menus/{id}", "get /settings", "put /settings", "get /settings/{key}", "put /settings/{key}",

@@ -5,7 +5,7 @@
     "title": "BuildY managed site API",
     "version": "1.0.0",
     "summary": "The content API of a managed site (Laravel Rust and Laravel Go starters): Codex v0.4 records over REST.",
-    "description": "Codex v0.4.0 records (https://schema.buildy.tw/). Mounted only on a managed project (BUILDY_MANAGED=1 and PostgreSQL); a headless build serves everything the panel edits here.\n\nWithout a token: published content only. With `Authorization: Bearer bty_<prefix>_<secret>`: what the token's scopes allow; a :write scope implies the matching :read.\n\nLists answer {data, page, per_page, total}. Errors answer {error, message}; a write refused for one field {error: \"invalid\", field, message} (422). A malformed, unknown, revoked or expired token is a 401 with WWW-Authenticate: Bearer realm=\"buildy\".\n\nWrites answer the stored record with its new version (ETag W/\"<n>\") and X-Buildy-Conflict-Policy; X-Buildy-Source: studio|agent (else api) is recorded on the revision.\n\nThe site also serves GET /api/v1/openapi.json, its own short description of the same routes.",
+    "description": "Codex v0.4.0 records (https://schema.buildy.tw/). Mounted only on a managed project (BUILDY_MANAGED=1 and PostgreSQL); a headless build serves everything the panel edits here.\n\nWithout a token: published content only. With `Authorization: Bearer bty_<prefix>_<secret>`: what the token's scopes allow; a :write scope implies the matching :read.\n\nLists answer {data, page, per_page, total}. Errors answer {error, message}; a write refused for one field {error: \"invalid\", field, message} (422). A malformed, unknown, revoked or expired token is a 401 with WWW-Authenticate: Bearer realm=\"buildy\".\n\nWrites answer the stored record with its new version (ETag W/\"<n>\") and X-Buildy-Conflict-Policy; X-Buildy-Source: studio|agent (else api) is recorded on the revision.\n\nThe site serves this document at GET /api/v1/openapi.json and its MCP tools at GET /api/v1/mcp-tools.json.",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -132,7 +132,7 @@
     "/openapi.json": {
       "get": {
         "operationId": "getOpenapi",
-        "summary": "The site's own description of these routes",
+        "summary": "This document as the site serves it (servers /api/v1; the order routes only on a commerce site)",
         "security": [
           {},
           {
@@ -147,6 +147,37 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/mcp-tools.json": {
+      "get": {
+        "operationId": "getMcpTools",
+        "summary": "The MCP tools the site's POST /mcp serves (this contract's mcp-tools.json, only the tools the site implements)",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://schema.buildy.tw/mcp-tools.schema.json"
                 }
               }
             }
