@@ -100,6 +100,7 @@ export const openapi = {
     { name: "revisions", description: "Entry snapshots, one per save (revision.schema.json), and restore" },
     { name: "graph", description: "The site graph for Studio and agents (not a Codex record)" },
     { name: "tokens", description: "API tokens (api-token.schema.json)" },
+    { name: "users", description: "The site's users (user.schema.json) and roles (role.schema.json), read only; emails and identities are personal data, so every route needs users:read. Never a password, a password hash or a token secret" },
     { name: "orders", description: "Orders of a commerce site (order.schema.json): read only, never edited as content; customer_email is personal data, so every order route needs orders:read" },
   ],
   paths: {
@@ -183,11 +184,20 @@ export const openapi = {
     "/tokens": {
       get: { ...read("API tokens, never a secret or a hash", wrap($ref("api-token")), [], "tokens:write"), tags: ["tokens"] },
       post: {
-        ...write("Issue a token; the secret is in this answer only (Cache-Control: no-store)", "tokens:write", 201, { $ref: `${url("api-token")}#/$defs/Issued` }, body({ type: "object", additionalProperties: false, required: ["name"], properties: { name: { type: "string" }, scopes: { type: "array", items: { enum: [...SCOPES_V1] }, description: "Absent: every scope but tokens:write" }, days: { type: "integer", minimum: 1, maximum: TOKEN_DAYS_V1.max, default: TOKEN_DAYS_V1.default } } })),
+        ...write("Issue a token; the secret is in this answer only (Cache-Control: no-store)", "tokens:write", 201, { $ref: `${url("api-token")}#/$defs/Issued` }, body({ type: "object", additionalProperties: false, required: ["name"], properties: { name: { type: "string" }, scopes: { type: "array", items: { enum: [...SCOPES_V1] }, description: "Absent: every scope but users:read and tokens:write" }, days: { type: "integer", minimum: 1, maximum: TOKEN_DAYS_V1.max, default: TOKEN_DAYS_V1.default } } })),
         tags: ["tokens"],
       },
     },
     "/tokens/{id}": { delete: { ...write("Revoke a token at once", "tokens:write", 204, null, undefined, [pathId()]), tags: ["tokens"] } },
+    "/users": {
+      get: { ...read("Users of the site (panel accounts), oldest first: roles, status and identities; email and identities are personal data", list($ref("user")), [param("role", "Role id (admin, editor, viewer)"), param("q", "Part of the display name or email"), ...paging], "users:read"), tags: ["users"] },
+    },
+    "/users/{id}": {
+      get: { ...read("One user by id", $ref("user"), [pathId("id", "User id")], "users:read", { 404: R[404] }), tags: ["users"] },
+    },
+    "/roles": {
+      get: { ...read("The roles users have, with the API scopes and panel capabilities each one grants", wrap($ref("role")), [], "users:read"), tags: ["users"] },
+    },
     "/orders": {
       get: { ...read("Orders, newest first, with their lines (commerce sites)", list($ref("order")), [param("status", "Order status (pending, awaiting_payment, paid, fulfilled, cancelled, refund_pending, refunded, disputed)"), param("customer_email", "Exact customer email, case-insensitive"), param("q", "Part of the order number"), ...paging], "orders:read"), tags: ["orders"] },
     },
@@ -229,6 +239,7 @@ export const OPERATION_IDS: Record<string, string> = {
   "get /media": "listMedia", "post /media": "uploadMedia", "delete /media/{id}": "deleteMedia",
   "get /revisions": "listRevisions", "get /revisions/{id}": "getRevision", "post /revisions/{id}/restore": "restoreRevision",
   "get /graph": "getGraph", "get /tokens": "listTokens", "post /tokens": "createToken", "delete /tokens/{id}": "revokeToken",
+  "get /users": "listUsers", "get /users/{id}": "getUser", "get /roles": "listRoles",
   "get /orders": "listOrders", "get /orders/{id}": "getOrder",
 };
 for (const [p, item] of Object.entries(openapi.paths as Record<string, Record<string, Record<string, unknown>>>))
@@ -251,6 +262,7 @@ export const mcpProposed = {
     { name: "types:read", description: "Read the runtime content types and their fields." },
     { name: "types:write", description: "Create, change and delete runtime content types (implies types:read); deleting a type deletes its records." },
     { name: "orders:read", description: "Read the orders of a commerce site with their lines and customer emails (personal data)." },
+    { name: "users:read", description: "Read the site's users and roles with emails and sign-in identities (personal data); never given by default." },
   ],
   tools: [
     { name: "list_content_types", title: "List content types", task: "See which runtime content types exist and their fields", description: "The runtime content types (made in /admin/types or with create_content_type) with their fields and record counts. Their records are entries of kind = slug with metadata {\"field:<name>\": {value}}.", scope: "types:read", recommended: false, route: "GET /content-types", inputSchema: { type: "object", properties: {}, additionalProperties: false } },

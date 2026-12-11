@@ -19,15 +19,18 @@ export const managedSchemaUrlV1 = (name: ManagedSchemaNameV1) => `${SCHEMA_BASE_
 /**
  * Token scopes of the managed API (`SCOPES` in crates/managed/src/tokens.rs and internal/managed/tokens.go).
  * `orders:read` is served by commerce sites only (fastygo/market internal/managed: GET /orders, GET /orders/{id}).
+ * `users:read` reads the site's users and roles (GET /users, GET /users/{id}, GET /roles); emails and identities are personal data.
  * A `:write` scope grants the matching `:read` scope.
  */
 export const SCOPES_V1 = [
   "entries:read", "entries:write", "terms:read", "terms:write", "comments:read", "comments:write", "menus:read", "menus:write",
-  "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "orders:read", "tokens:write",
+  "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "orders:read", "users:read", "tokens:write",
 ] as const;
 export type ScopeV1 = (typeof SCOPES_V1)[number];
-/** Scopes of a token created without a scope list (`AGENT_SCOPES`): every scope but `tokens:write`. */
-export const AGENT_SCOPES_V1 = SCOPES_V1.filter((s) => s !== "tokens:write") as Exclude<ScopeV1, "tokens:write">[];
+/** Scopes a token gets only when they are asked for by name: `tokens:write` and the users' personal data (`users:read`). */
+export const EXPLICIT_SCOPES_V1 = ["users:read", "tokens:write"] as const;
+/** Scopes of a token created without a scope list (`AGENT_SCOPES`): every scope but `EXPLICIT_SCOPES_V1`. */
+export const AGENT_SCOPES_V1 = SCOPES_V1.filter((s) => !(EXPLICIT_SCOPES_V1 as readonly string[]).includes(s)) as Exclude<ScopeV1, (typeof EXPLICIT_SCOPES_V1)[number]>[];
 
 /** Whether `scopes` grant `scope` (a `:write` scope grants the matching `:read`). */
 export function scopeGrantsV1(scopes: readonly string[], scope: string): boolean {

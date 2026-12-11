@@ -28,6 +28,7 @@ const RUST_ROUTES = [
   "get /content-types", "post /content-types", "get /content-types/{id}", "put /content-types/{id}", "delete /content-types/{id}",
   "get /media", "post /media", "delete /media/{id}", "get /graph", "get /dictionary",
   "get /revisions", "get /revisions/{id}", "post /revisions/{id}/restore", "get /tokens", "post /tokens", "delete /tokens/{id}",
+  "get /users", "get /users/{id}", "get /roles",
 ];
 
 function refs(x: unknown, out: string[] = []): string[] {
