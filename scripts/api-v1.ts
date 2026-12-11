@@ -184,7 +184,7 @@ export const openapi = {
     "/tokens": {
       get: { ...read("API tokens, never a secret or a hash", wrap($ref("api-token")), [], "tokens:write"), tags: ["tokens"] },
       post: {
-        ...write("Issue a token; the secret is in this answer only (Cache-Control: no-store)", "tokens:write", 201, { $ref: `${url("api-token")}#/$defs/Issued` }, body({ type: "object", additionalProperties: false, required: ["name"], properties: { name: { type: "string" }, scopes: { type: "array", items: { enum: [...SCOPES_V1] }, description: "Absent: every scope but users:read and tokens:write" }, days: { type: "integer", minimum: 1, maximum: TOKEN_DAYS_V1.max, default: TOKEN_DAYS_V1.default } } })),
+        ...write("Issue a token; the secret is in this answer only (Cache-Control: no-store)", "tokens:write", 201, { $ref: `${url("api-token")}#/$defs/Issued` }, body({ type: "object", additionalProperties: false, required: ["name"], properties: { name: { type: "string" }, scopes: { type: "array", items: { enum: [...SCOPES_V1] }, description: "Absent: every scope but orders:read, users:read and tokens:write" }, days: { type: "integer", minimum: 1, maximum: TOKEN_DAYS_V1.max, default: TOKEN_DAYS_V1.default } } })),
         tags: ["tokens"],
       },
     },
@@ -260,7 +260,7 @@ export const mcpProposed = {
   status: "proposed",
   note: "Additions for buildytech/mcp: each tool maps to a REST route both starters serve (openapi.json). They land in buildytech/mcp first (contract, both starters' handlers, the conformance suite), then here.",
   scopes: [
-    { name: "orders:read", description: "Read the orders of a commerce site with their lines and customer emails (personal data)." },
+    { name: "orders:read", description: "Read the orders of a commerce site with their lines and customer emails (personal data); never given by default." },
     { name: "users:read", description: "Read the site's users and roles with emails and sign-in identities (personal data); never given by default." },
   ],
   tools: [] as { name: string; scope: string; route: string }[],

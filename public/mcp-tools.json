@@ -992,7 +992,7 @@
     "scopes": [
       {
         "name": "orders:read",
-        "description": "Read the orders of a commerce site with their lines and customer emails (personal data)."
+        "description": "Read the orders of a commerce site with their lines and customer emails (personal data); never given by default."
       },
       {
         "name": "users:read",

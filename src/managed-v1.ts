@@ -27,8 +27,8 @@ export const SCOPES_V1 = [
   "settings:read", "settings:write", "media:write", "graph:read", "revisions:read", "types:read", "types:write", "orders:read", "users:read", "tokens:write",
 ] as const;
 export type ScopeV1 = (typeof SCOPES_V1)[number];
-/** Scopes a token gets only when they are asked for by name: `tokens:write` and the users' personal data (`users:read`). */
-export const EXPLICIT_SCOPES_V1 = ["users:read", "tokens:write"] as const;
+/** Scopes a token gets only when they are asked for by name: `tokens:write` and personal data (`orders:read` customer emails, `users:read` user emails). */
+export const EXPLICIT_SCOPES_V1 = ["orders:read", "users:read", "tokens:write"] as const;
 /** Scopes of a token created without a scope list (`AGENT_SCOPES`): every scope but `EXPLICIT_SCOPES_V1`. */
 export const AGENT_SCOPES_V1 = SCOPES_V1.filter((s) => !(EXPLICIT_SCOPES_V1 as readonly string[]).includes(s)) as Exclude<ScopeV1, (typeof EXPLICIT_SCOPES_V1)[number]>[];
 
